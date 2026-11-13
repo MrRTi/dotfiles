@@ -24,11 +24,9 @@ sbx
 Developer
 .claude
 .config/1Password
-.config/aerospace
 .config/ghostty
 .config/mise/conf.d/host.toml
 .config/mise/conf.d/infra.toml
-.local/bin/aerospace-toggle-float
 
 # Host-only tools (infra.toml, host.toml, 1Password, Developer/databases)
 .config/k9s

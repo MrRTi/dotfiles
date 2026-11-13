@@ -1,0 +1,33 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+# Native window tiling on ctrl+opt+cmd, vim-style, replacing the fn+ctrl
+# defaults in System Settings > Keyboard Shortcuts > Windows. ctrl+opt alone is
+# the Spaces layer (set in System Settings): h/l move a Space, 1-9 switch
+# Desktop. Adding cmd acts on the window instead.
+#
+# NOTE: IDs come from KeyboardSettings.appex's DefaultShortcutsTable.xml
+# ("sybmolichotkey"). Parameters are (ascii, keycode, modifiers); 65535 means
+# no character. Modifiers: ctrl 262144 + opt 524288 + cmd 1048576. XML, since
+# the old-style {...} syntax stores the numbers as strings, which macOS ignores.
+mods=1835008
+set_key() {
+	defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
+		"<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$mods</integer></array><key>type</key><string>standard</string></dict></dict>"
+}
+set_key 237 122 6     # Fill: z
+set_key 238 99 8      # Center: c
+set_key 239 65535 51  # Return to Previous Size: backspace
+set_key 240 104 4     # Tile Left Half: h
+set_key 241 108 37    # Tile Right Half: l
+set_key 242 107 40    # Tile Top Half: k
+set_key 243 106 38    # Tile Bottom Half: j
+set_key 244 121 16    # Tile Top Left Quarter: y
+set_key 245 117 32    # Tile Top Right Quarter: u
+set_key 246 98 11     # Tile Bottom Left Quarter: b
+set_key 247 110 45    # Tile Bottom Right Quarter: n
+
+# Reload symbolic hotkeys without logging out.
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+# vim: set ft=sh :
+{{ end -}}
