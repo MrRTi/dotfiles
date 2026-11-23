@@ -26,6 +26,8 @@ Developer
 .config/1Password
 .config/ghostty
 .config/rex
+.config/fish/completions/rex-sessionizer.fish
+.local/bin/rex-sessionizer
 .config/mise/conf.d/host.toml
 .config/mise/conf.d/infra.toml
 

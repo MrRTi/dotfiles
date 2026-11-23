@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Strip ANSI escape codes that fzf passes via {}
-item=$(printf '%s' "$1" | sed 's/\x1b\[[0-9;]*m//g')
+
+# shellcheck source=_sessionizer-lib
+source "$(dirname "$(realpath "$0")")/_sessionizer-lib"
+
+item=$(sessionizer_strip_ansi "$1")
 
 if [[ "$item" == \$* ]]; then
   session="${item#$}"
@@ -8,10 +11,5 @@ if [[ "$item" == \$* ]]; then
   echo "---"
   tmux capture-pane -t "$session" -p -e 2>/dev/null
 else
-  item="${item#[% ]}"
-  if command -v lsd &>/dev/null; then
-    lsd -la --icon never --color=always "${item/\~/$HOME}"
-  else
-    ls -la "${item/\~/$HOME}"
-  fi
+  sessionizer_preview_dir "$item"
 fi

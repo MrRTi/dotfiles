@@ -4,65 +4,11 @@
 # then switch the Rex app to that session, creating it if needed.
 # NOTE: switching the app needs Remote Control on (Rex Settings > Rex Server).
 
-SESSION_FOLDERS=("${SESSION_FOLDERS[@]:-"$HOME/Developer"}")
-
-# Used for plain dir search (excludes .git from results and traversal)
-_FD_EXCLUDES=(
-	--exclude '.git'
-	--exclude 'Library'
-	--exclude '.Trash'
-	--exclude 'node_modules'
-	--exclude '.cache'
-	--exclude '__pycache__'
-	--exclude 'vendor'
-	--exclude '.venv'
-	--exclude 'venv'
-)
-
-__ancestors_between() {
-	local base="$1" leaf="$2"
-	local current
-	current=$(dirname "$leaf")
-	while [[ "$current" == "$base/"* ]]; do
-		echo "$current"
-		current=$(dirname "$current")
-	done
-}
-
-__session_dirs() {
-	local base="$1"
-
-	echo "$base"
-
-	local project_roots="" roots
-	roots=$(git_project_roots "$base")
-
-	if [[ -n "$roots" ]]; then
-		while IFS= read -r root; do
-			echo "%${root}"
-			__ancestors_between "$base" "$root"
-			project_roots="$project_roots"$'\n'"$root"
-		done <<< "$roots"
-	fi
-
-	local plain_dirs
-	plain_dirs=$(fd --type d "${_FD_EXCLUDES[@]}" --max-depth 5 . "$base" 2>/dev/null | sed 's|/$||')
-
-	if [[ -n "$plain_dirs" ]]; then
-		if [[ -n "$project_roots" ]]; then
-			local roots_list
-			roots_list=$(echo "$project_roots" | grep -v '^$')
-			echo "$plain_dirs" \
-				| grep -vFf <(echo "$roots_list" | sed 's|$|/|') \
-				| grep -vxFf <(echo "$roots_list")
-		else
-			echo "$plain_dirs"
-		fi
-	fi
-}
+# shellcheck source=_sessionizer-lib
+source "$(dirname "$(realpath "$0")")/_sessionizer-lib"
 
 __rex_sessions() {
-	rex ls --json 2>/dev/null | jq -r '.sessions[].label' | sed 's/^/$/'
+	rex ls --json 2>/dev/null | jq -r '.sessions[].label'
 }
 
 __session_id() {
@@ -72,9 +18,8 @@ __session_id() {
 }
 
 __preview() {
-	# Strip ANSI escape codes that fzf passes via {}
 	local item
-	item=$(printf '%s' "$1" | sed 's/\x1b\[[0-9;]*m//g')
+	item=$(sessionizer_strip_ansi "$1")
 
 	if [[ "$item" == \$* ]]; then
 		local id
@@ -84,71 +29,8 @@ __preview() {
 		echo "---"
 		rex capture -s "$id" --trim 2>/dev/null | tail -n 100
 	else
-		item="${item#[% ]}"
-		if command -v lsd &>/dev/null; then
-			lsd -la --icon never --color=always "${item/\~/$HOME}"
-		else
-			ls -la "${item/\~/$HOME}"
-		fi
+		sessionizer_preview_dir "$item"
 	fi
-}
-
-__select_path() {
-	{
-		{
-			printf '%s\n' "$HOME" "$HOME/.config"
-			for folder in "${SESSION_FOLDERS[@]}"; do
-				__session_dirs "$folder"
-			done
-			__rex_sessions
-		} |
-			sed "s:${HOME}:~:" |
-			sed 's|/$||' |
-			awk '{
-				key=$0
-				prio = (substr($0,1,1)=="$") ? 0 : (substr($0,1,1)=="%") ? 1 : 2
-				sub(/^[%$]/, "", key)
-				print prio "\t" key "\t" $0
-			}' |
-			sort -t$'\t' -k1,1n -k2,2 -u |
-			cut -f3- |
-			awk '
-				/^%/ { printf "%%\x1b[35m%s\x1b[0m\n", substr($0,2); next }
-				/^\$/ { printf "$\x1b[36m%s\x1b[0m\n", substr($0,2); next }
-				      { printf " \x1b[33m%s\x1b[0m\n", $0 }
-			'
-	} |
-		# NOTE: bash, not $SHELL: fish's mise hook prints its env diff into the preview.
-		fzf --ansi \
-			--with-shell 'bash -c' \
-			--preview 'rex-sessionizer --preview {}' \
-			--preview-window 'right,60%' \
-			--header 'ctrl-f: all dirs' \
-			--bind "ctrl-f:reload(
-				fd --type d --hidden \
-					--exclude .git --exclude Library --exclude .Trash \
-					--exclude node_modules --exclude .cache --exclude __pycache__ \
-					--exclude vendor --exclude .venv --exclude venv \
-					. ${HOME} 2>/dev/null \
-					| sed 's:${HOME}:~:' \
-					| awk '{printf \"\x1b[33m%s\x1b[0m\n\", \$0}'
-			)" |
-		sed "s:~:${HOME}:" |
-		sed 's/^ //'
-}
-
-__session_name() {
-	local path="$1"
-	local name
-
-	# NOTE: unlike tmux, Rex keeps dots in session labels, so no . -> _ here.
-	name="$(basename "${path}")"
-
-	if [ "${name}" = "${USER}" ]; then
-		name="__${name}"
-	fi
-
-	echo "${name}"
 }
 
 __switch_session() {
@@ -168,7 +50,7 @@ fi
 if [ -n "$1" ]; then
 	path="$1"
 else
-	path=$(__select_path)
+	path=$(sessionizer_pick __rex_sessions 'rex-sessionizer --preview {}')
 
 	if [ -z "${path}" ]; then
 		exit 0
@@ -179,11 +61,8 @@ fi
 if [[ "${path}" == \$* ]]; then
 	name="${path:1}"
 else
-	# Strip % prefix from git/worktree entries
-	if [[ "${path}" == %* ]]; then
-		path="${path:1}"
-	fi
-	name=$(__session_name "${path}")
+	# NOTE: unlike tmux, Rex keeps dots in session labels, so no . -> _ here.
+	name=$(sessionizer_name "${path}")
 fi
 
 id=$(__session_id "${name}")
