@@ -223,6 +223,9 @@ require("lazy").setup({
 		keys = {
 			{ "<leader>e", "<cmd>Oil<CR>", desc = "Open file explorer" },
 			{ "<leader>-", "<cmd>Oil<CR>", desc = "Open file explorer" },
+			-- NOTE: `-` used to come from nvim.dir, which is 0.13-only; the stable
+			-- 0.12 pinned in mise has no such mapping, and netrw is off above.
+			{ "-", "<cmd>Oil<CR>", desc = "Open parent directory" },
 		},
 		-- NOTE: oil takes over directory buffers only once it is loaded, so with the
 		-- keys above as the sole trigger `nvim .` fell through to netrw. `init` runs
