@@ -1,5 +1,5 @@
 {
   "runtime": { "version": "LuaJIT" },
   "workspace": { "library": ["$VIMRUNTIME"], "checkThirdParty": false },
-  "diagnostics": { "globals": ["vim", "MiniStatusline"] }
+  "diagnostics": { "globals": ["vim", "MiniStatusline", "rex"] }
 }

@@ -25,6 +25,7 @@ Developer
 .claude
 .config/1Password
 .config/ghostty
+.config/rex
 .config/mise/conf.d/host.toml
 .config/mise/conf.d/infra.toml
 

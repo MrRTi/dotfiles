@@ -59,6 +59,7 @@ Lint tools are pinned in `mise.toml`.
 ## Scripts
 
 - `tmux-sessionizer`: fzf picker, one tmux session per project
+- `rex-sessionizer`: the same picker for Rex sessions (popup on `ctrl+cmd+g`; needs Rex Remote Control)
 - `git_worktree_*`, `git_clone_to_worktree`: worktree layout (`<repo>/main` + one directory per branch)
 - `tmux-popup`: tool in a persistent tmux popup
 - `notes-switcher`: fzf note picker and creator
