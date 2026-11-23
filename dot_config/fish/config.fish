@@ -91,6 +91,7 @@ abbr --add gwr git_worktree_remove
 abbr --add gws git_worktree_switch
 abbr --add hl 'rg --passthru'
 abbr --add md 'mkdir -pv'
+abbr --add rxr 'rex config reload'
 abbr --add tn tmux-sessionizer
 abbr --add v nvim
 abbr --add vf 'nvim .'
