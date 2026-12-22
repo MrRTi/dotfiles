@@ -53,6 +53,15 @@ on the host; in sbx boxes it would fail every commit. */ -}}
 [help]
 	autocorrect = 1
 
+# NOTE: a config-based hook (git 2.54+) runs in every repo, before the repo's
+# own .git/hooks/pre-commit, which still runs; older git ignores these keys.
+# Skip one commit with --no-verify; turn it off in a repo with
+# `git config hook.gitleaks.enabled false`. Without gitleaks on PATH (a GUI
+# client that doesn't load mise) it warns and lets the commit through.
+[hook "gitleaks"]
+	event = pre-commit
+	command = "if command -v gitleaks >/dev/null 2>&1; then gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose; else echo 'gitleaks not on PATH: commit not scanned for secrets' >&2; fi"
+
 [init]
 	defaultBranch = "main"
 
