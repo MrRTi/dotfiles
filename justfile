@@ -10,11 +10,15 @@ lint:
     markdownlint-cli2 "**/*.md" "#node_modules" "#.superpowers"
 
 # Upgrade Homebrew, mise and every mise pin; pull the new pins and Brewfile into this repo
+# NOTE: the lint tools are pinned both in this repo's mise.toml and in the global
+# config. Inside the repo, mise.toml shadows them, so the first bump skips their
+# global copies; the second bump runs from ~, where only the global config applies.
 update:
     brew update
     brew upgrade
     mise self-update -y
     mise upgrade --bump
+    cd ~ && mise upgrade --bump
     chezmoi re-add ~/.config/mise
     just brew-dump
 
