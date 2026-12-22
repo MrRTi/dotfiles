@@ -1,0 +1,7 @@
+amends "hk:/Config.pkl"
+
+// NOTE: not a repo config. hk looks for hk.pkl or .config/hk.pkl in each
+// folder from the repo up, and does nothing when it finds none. This empty
+// one makes every repo under ~ count as an hk project, so the user steps in
+// ~/.config/hk/config.pkl (gitleaks) run there too. A repo's own hk.pkl is
+// found first and replaces this file; the user steps still run on top.

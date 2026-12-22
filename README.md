@@ -89,10 +89,12 @@ Lint tools are pinned in `mise.toml`.
 
 ## Git hooks
 
-Config-based hooks (git 2.54+) in `dot_config/git/config.tmpl`, so every repo gets them without an install step:
+hk's global hooks are config-based (git 2.54+) in `dot_config/git/config.tmpl`, so every repo gets them without an install step:
 
-- `gitleaks`: scans staged changes for secrets in every repo. Off in one repo: `git config hook.gitleaks.enabled false`.
-- `hk-*`: run [hk](https://hk.jdx.dev/) in repos with an `hk.pkl` (no-op elsewhere). This repo's `hk.pkl` runs `just lint` on commit. Skip with `HK=0 git commit`.
+- `~/.config/hk/config.pkl`: steps for every repo under `~`. Runs gitleaks on staged changes.
+- `~/.config/hk.pkl`: empty fallback config, so repos under `~` without their own `hk.pkl` still run those steps. Repos outside `~` get no hooks.
+- A repo's own `hk.pkl` adds its steps (this repo: `just lint`). An `hk.pkl` beside a worktree layout's `main/` covers every worktree.
+- Skip all: `HK=0 git commit`. Skip one step: `HK_SKIP_STEPS=gitleaks git commit`.
 
 ## Claude Code
 

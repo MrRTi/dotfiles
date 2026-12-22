@@ -53,19 +53,11 @@ on the host; in sbx boxes it would fail every commit. */ -}}
 [help]
 	autocorrect = 1
 
-# NOTE: a config-based hook (git 2.54+) runs in every repo, before the repo's
-# own .git/hooks/pre-commit, which still runs; older git ignores these keys.
-# Skip one commit with --no-verify; turn it off in a repo with
-# `git config hook.gitleaks.enabled false`. Without gitleaks on PATH (a GUI
-# client that doesn't load mise) it warns and lets the commit through.
-[hook "gitleaks"]
-	event = pre-commit
-	command = "if command -v gitleaks >/dev/null 2>&1; then gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose; else echo 'gitleaks not on PATH: commit not scanned for secrets' >&2; fi"
-
 # NOTE: what `hk install --global --mise` writes (hk 2.18), kept here so apply
 # doesn't drop it. Each runs hk in a repo with an hk.pkl and exits silently
-# elsewhere; `mise x` puts the repo's tools on PATH even in GUI clients.
-# Skip with `HK=0 git commit`. Re-run the install against a scratch file
+# elsewhere; ~/.config/hk.pkl makes every repo under ~ count, so the shared
+# steps in ~/.config/hk/config.pkl (gitleaks) run in all of them. `mise x`
+# puts the repo's tools on PATH even in GUI clients. Skip with `HK=0 git commit`. Re-run the install against a scratch file
 # (GIT_CONFIG_GLOBAL=...) after an hk major upgrade and copy any changes.
 [hook "hk-commit-msg"]
 	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":~/.local/bin ~/.local/bin/mise x hk -- hk run commit-msg --from-hook

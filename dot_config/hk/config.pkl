@@ -1,0 +1,14 @@
+amends "hk:/Config.pkl"
+
+// hk user config: steps added to every repo's hooks, next to the repo's own
+// hk.pkl steps (a repo step with the same name wins).
+// NOTE: hk skips a repo with no project config at all, so ~/.config/hk.pkl is
+// an empty one that every repo under ~ falls back to; that is what makes these
+// steps run everywhere under ~. Repos outside ~ (/tmp, /Volumes) get nothing.
+steps {
+    // Staged changes only; secrets are redacted in the report.
+    // Skip once: HK_SKIP_STEPS=gitleaks git commit
+    ["gitleaks"] {
+        check = "gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose"
+    }
+}
