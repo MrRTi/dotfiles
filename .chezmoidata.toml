@@ -1,0 +1,15 @@
+# Tools that only make sense on the host (macOS apps, 1Password, host-only
+# mise tools, Developer/databases). .chezmoiignore skips each name on `box` as
+# a script in ~/.local/bin, a fish completion and a fish function; whichever
+# of those exist. Add a new host-only tool here, not to .chezmoiignore.
+hostOnly = [
+  "rex-sessionizer",
+  "_db-lib",
+  "db-connect",
+  "db-create",
+  "enc",
+  "ramdisk",
+  "rbackup",
+  "opr",
+  "op_run_with_env",
+]

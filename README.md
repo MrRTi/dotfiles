@@ -36,6 +36,7 @@ Lint tools are pinned in `mise.toml`.
 - `run_before_` / `run_after_` / `run_onchange_` / `run_once_` prefix: lifecycle scripts
 - `.tmpl` suffix: Go template
 - `.chezmoiignore`: repo-only files, never deployed
+- `.chezmoidata.toml`: `hostOnly`, the tools a `box` skips (script, fish completion, fish function)
 
 ## Packages
 
@@ -43,7 +44,7 @@ Lint tools are pinned in `mise.toml`.
 - `dot_config/mise/`: CLI and dev tool versions, split by where they're needed:
   - `config.toml`: CLIs used everywhere (host and boxes)
   - `conf.d/dev.toml`: languages, language servers, linters, formatters
-  - `conf.d/host.toml`: host only (fnox/age secrets, backups, hledger, httpie, osxphotos, mlx-lm)
+  - `conf.d/host.toml`: host only (fnox/age secrets, backups, hledger, httpie, osxphotos, mlx-lm, usql and mongosh for the local databases)
   - `conf.d/infra.toml`: k8s, vault, tofu; host only for now
 - `dot_config/mise/rails-tasks.toml`: global `rails:*` tasks (`mise run rails:lint`) for any Ruby repo.
 

@@ -27,24 +27,14 @@ Developer
 .config/1Password
 .config/ghostty
 .config/rex
-.config/fish/completions/rex-sessionizer.fish
-.local/bin/rex-sessionizer
+.config/k9s
 .config/mise/conf.d/host.toml
 .config/mise/conf.d/infra.toml
 
-# Host-only tools (infra.toml, host.toml, 1Password, Developer/databases)
-.config/k9s
-.config/fish/completions/db-connect.fish
-.config/fish/completions/db-create.fish
-.config/fish/completions/enc.fish
-.config/fish/completions/ramdisk.fish
-.config/fish/completions/rbackup.fish
-.config/fish/completions/opr.fish
-.config/fish/functions/op_run_with_env.fish
-.local/bin/_db-lib
-.local/bin/db-connect
-.local/bin/db-create
-.local/bin/enc
-.local/bin/ramdisk
-.local/bin/rbackup
+# Host-only tools: the list is hostOnly in .chezmoidata.toml.
+{{- range .hostOnly }}
+.local/bin/{{ . }}
+.config/fish/completions/{{ . }}.fish
+.config/fish/functions/{{ . }}.fish
+{{- end }}
 {{- end }}
