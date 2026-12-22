@@ -29,11 +29,14 @@ fi
 # Brewfile keeps ad-hoc installs from being dropped. Runs after the mise install
 # script, so tools that moved to mise exist before brew removes its copies.
 # NOTE: no --force: brew lists what it would uninstall and asks first, so a
-# hand install missing from the Brewfile isn't removed silently. Declining (or
-# no terminal to ask on) exits 1 and the apply reports this script failed;
-# nothing is removed. With nothing to uninstall it doesn't ask. Runs last, so a
-# decline skips nothing else.
-brew bundle cleanup --file="{{ $brewfile }}"
+# hand install missing from the Brewfile isn't removed silently. With nothing
+# to uninstall it doesn't ask. Declining (or no terminal to ask on) makes brew
+# exit 1; the || keeps that from failing the script, since a failed script
+# stops the whole apply (later run_ scripts skip) and reruns, asking again,
+# on every apply. The script is then recorded as done, so it asks again only
+# when the Brewfile changes.
+brew bundle cleanup --file="{{ $brewfile }}" ||
+	echo "brew bundle cleanup skipped: packages outside the Brewfile stay installed (just brew-dump to keep them)"
 {{ else -}}
 echo "Brewfile not found in chezmoi source — run 'just brew-dump' first"
 {{ end -}}
