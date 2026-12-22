@@ -7,7 +7,7 @@ lint:
     shellcheck -x --severity=warning dot_local/bin/executable_*
     stylua --check dot_config/nvim/
     fish --no-execute dot_config/fish/*.fish dot_config/fish/*/*.fish
-    markdownlint-cli2 "**/*.md" "#tmp" "#node_modules" "#.superpowers"
+    markdownlint-cli2 "**/*.md" "#node_modules" "#.superpowers"
 
 # Upgrade Homebrew, mise and every mise pin; pull the new pins and Brewfile into this repo
 update:

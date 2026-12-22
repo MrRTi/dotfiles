@@ -1,4 +1,2 @@
-tmp/
-
 # fnox token ciphertext, kept out of the repo (see Developer/databases/fnox.toml)
 fnox.local.toml
