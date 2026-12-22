@@ -11,28 +11,28 @@ brew "readline"
 brew "bash"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
-# GNU multiple precision arithmetic library
-brew "gmp"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
-# TIFF library and utilities
-brew "libtiff"
 # Distributed revision control system
 brew "git"
+# GNU multiple precision arithmetic library
+brew "gmp"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@4"
 # Postgres C API library
 brew "libpq"
+# TIFF library and utilities
+brew "libtiff"
 # YAML Parser
 brew "libyaml"
 # Mac App Store command-line interface
 brew "mas"
 # Open source relational database management system
 brew "mysql"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@4"
 # Utility that provides fast incremental file transfer
 brew "rsync"
 # Display directories as trees (with optional color/HTML output)
@@ -55,6 +55,7 @@ cask "chatgpt"
 cask "claude-code"
 # GNU Emacs text editor
 cask "emacs-app"
+# JetBrains Mono patched with Nerd Fonts developer icons
 cask "font-jetbrains-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
