@@ -87,6 +87,13 @@ Lint tools are pinned in `mise.toml`.
 - `Developer/databases/`: Postgres, MySQL, MongoDB, Redis in Docker
 - Credentials: 1Password `op://` references in `fnox.toml`, resolved by `fnox exec`
 
+## Git hooks
+
+Config-based hooks (git 2.54+) in `dot_config/git/config.tmpl`, so every repo gets them without an install step:
+
+- `gitleaks`: scans staged changes for secrets in every repo. Off in one repo: `git config hook.gitleaks.enabled false`.
+- `hk-*`: run [hk](https://hk.jdx.dev/) in repos with an `hk.pkl` (no-op elsewhere). This repo's `hk.pkl` runs `just lint` on commit. Skip with `HK=0 git commit`.
+
 ## Claude Code
 
 - `dot_claude/`: global settings and status line script for `~/.claude/`

@@ -62,6 +62,24 @@ on the host; in sbx boxes it would fail every commit. */ -}}
 	event = pre-commit
 	command = "if command -v gitleaks >/dev/null 2>&1; then gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose; else echo 'gitleaks not on PATH: commit not scanned for secrets' >&2; fi"
 
+# NOTE: what `hk install --global --mise` writes (hk 2.18), kept here so apply
+# doesn't drop it. Each runs hk in a repo with an hk.pkl and exits silently
+# elsewhere; `mise x` puts the repo's tools on PATH even in GUI clients.
+# Skip with `HK=0 git commit`. Re-run the install against a scratch file
+# (GIT_CONFIG_GLOBAL=...) after an hk major upgrade and copy any changes.
+[hook "hk-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":~/.local/bin ~/.local/bin/mise x hk -- hk run commit-msg --from-hook
+	event = commit-msg
+[hook "hk-pre-commit"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":~/.local/bin ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged
+	event = pre-commit
+[hook "hk-pre-push"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":~/.local/bin ~/.local/bin/mise x hk -- hk run pre-push --from-hook
+	event = pre-push
+[hook "hk-prepare-commit-msg"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":~/.local/bin ~/.local/bin/mise x hk -- hk run prepare-commit-msg --from-hook
+	event = prepare-commit-msg
+
 [init]
 	defaultBranch = "main"
 

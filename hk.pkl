@@ -1,0 +1,11 @@
+amends "hk:/Config.pkl"
+
+// NOTE: hk runs this from the global hooks in dot_config/git/config.tmpl; a
+// repo without an hk.pkl skips them. `just lint` checks the whole repo (under
+// a second), so the step has no glob and runs on every commit. hk stashes
+// unstaged changes first, so lint sees what is being committed.
+steps {
+    ["lint"] {
+        check = "just lint"
+    }
+}
