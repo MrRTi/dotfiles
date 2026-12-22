@@ -64,7 +64,8 @@ Lint tools are pinned in `mise.toml`.
 - `tmux-popup`: tool in a persistent tmux popup
 - `notes-switcher`: fzf note picker and creator
 - `db-create`, `db-connect`: databases in the local stack via usql
-- `enc`: password-based file encryption (OpenSSL)
+- `enc`: password-based file encryption (age); decrypts legacy OpenSSL `.enc`
+- `ramdisk`: RAM-backed `/Volumes/RAMDISK` for plaintext that must not reach the SSD (`ramdisk detach` to remove)
 
 ## Neovim
 

@@ -3,6 +3,7 @@ Brewfile
 mise.toml
 .markdownlint.yaml
 CLAUDE.md
+TODO.md
 justfile
 */.keep
 stylua.toml
@@ -34,12 +35,14 @@ Developer
 # Host-only tools (infra.toml, host.toml, 1Password, Developer/databases)
 .config/k9s
 .config/fish/completions/db-create.fish
+.config/fish/completions/ramdisk.fish
 .config/fish/completions/opr.fish
 .config/fish/functions/op_run_with_env.fish
 .local/bin/_db-lib
 .local/bin/db-connect
 .local/bin/db-create
 .local/bin/enc
+.local/bin/ramdisk
 .local/bin/kube-remove-context
 .local/bin/rbackup
 {{- end }}

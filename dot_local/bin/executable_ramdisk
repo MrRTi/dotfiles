@@ -1,0 +1,110 @@
+#!/bin/sh
+# RAM-backed volume for plaintext that must never be written to the SSD,
+# e.g. a 1Password export before `enc` turns it into an .age file.
+# NOTE: contents vanish on detach, restart or crash. Keep the Mac awake while
+# it holds anything you still need (caffeinate).
+# NOTE: don't open or Quick Look files here in Finder: previews and thumbnails
+# are cached on the SSD. Spotlight indexing is turned off at creation.
+set -eu
+
+NAME=RAMDISK
+MOUNT="/Volumes/$NAME"
+
+usage() {
+	cat <<'EOF'
+Usage:
+  ramdisk [size-GB]   create /Volumes/RAMDISK (default 1 GB)
+  ramdisk detach      remove it and everything on it
+EOF
+}
+
+# Prints the /dev node behind $MOUNT, only when it is a ram:// image, so detach
+# never ejects a real disk that happens to be named RAMDISK.
+ram_device() {
+	hdiutil info | awk -v m="$MOUNT" '
+		/^image-path/ { ram = ($3 ~ /^ram:\/\//) }
+		ram && $NF == m { print $1; found = 1 }
+		END { exit !found }'
+}
+
+case "${1:-}" in
+-h | --help)
+	usage
+	;;
+detach)
+	[ -d "$MOUNT" ] || {
+		echo "$MOUNT is not mounted." >&2
+		exit 1
+	}
+	DEVICE=$(ram_device) || {
+		echo "$MOUNT is not a RAM disk; not touching it." >&2
+		exit 1
+	}
+	diskutil eject "$MOUNT" || {
+		# NOTE: +f lists everything open on the volume, mapped files included;
+		# +D misses Quick Look, which only memory-maps the previewed file.
+		HOLDERS=$(lsof -nP +f -- "$MOUNT" 2>/dev/null | awk 'NR > 1 { print $1 " " $2 }' | sort -u)
+		{
+			echo
+			echo "Busy: something still uses $MOUNT. cd out of it and close apps showing its files."
+			[ -n "$HOLDERS" ] && {
+				echo "Holders:"
+				printf '%s\n' "$HOLDERS" | awk '{ print "  " $1 " (pid " $2 ")" }'
+			}
+			# NOTE: Quick Look ignores SIGTERM (kill/killall); only -9 stops it.
+			# Its preview may also leave a thumbnail in the cache on the SSD.
+			case "$HOLDERS" in
+			*QuickLook*)
+				echo "Quick Look ignores plain kill. Run:"
+				printf '%s\n' "$HOLDERS" | awk '/QuickLook/ { print "  kill -9 " $2 }'
+				echo "  ramdisk detach"
+				echo "  qlmanage -r cache   # drop thumbnails it may have saved to the SSD"
+				;;
+			esac
+			# NOTE: eject by device: after the unmount $MOUNT no longer exists,
+			# and the RAM stays allocated until the device is ejected.
+			echo "Last resort (contents are discarded anyway):"
+			echo "  diskutil unmountDisk force $DEVICE && diskutil eject $DEVICE"
+		} >&2
+		exit 1
+	}
+	;;
+*)
+	SIZE_GB="${1:-1}"
+	# Leading zeros are rejected: $((...)) would read 08 as octal.
+	case "$SIZE_GB" in
+	'' | *[!0-9]* | 0*)
+		usage >&2
+		exit 1
+		;;
+	esac
+
+	# NOTE: RAM disk pages can still reach the SSD through swap or the
+	# hibernation image; FileVault keeps those encrypted at rest.
+	fdesetup status | grep -q 'FileVault is On' || {
+		echo "FileVault is off; turn it on first." >&2
+		exit 1
+	}
+
+	[ -e "$MOUNT" ] && {
+		echo "$MOUNT already exists." >&2
+		exit 1
+	}
+
+	# ram:// takes 512-byte sectors: 1 GB = 2097152.
+	DEVICE=$(diskutil image attach --noMount "ram://$((SIZE_GB * 2097152))" | tr -d '[:space:]')
+	diskutil erasevolume HFS+ "$NAME" "$DEVICE" >/dev/null || {
+		diskutil eject "$DEVICE" >/dev/null 2>&1
+		echo "Formatting $DEVICE failed." >&2
+		exit 1
+	}
+
+	mdutil -i off "$MOUNT" >/dev/null 2>&1 ||
+		echo "Warning: could not turn off Spotlight indexing on $MOUNT." >&2
+
+	# NOTE: a script can't change the caller's directory, so print the cd.
+	echo "Ready: $MOUNT (${SIZE_GB} GB, $DEVICE)"
+	echo "Go there:    cd $MOUNT"
+	echo "Remove with: cd ~ && ramdisk detach"
+	;;
+esac
