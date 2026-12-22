@@ -17,18 +17,23 @@ PATH="/opt/homebrew/bin:$PATH"
 # Brewfile from this repo; it isn't deployed to ~.
 brew bundle install --no-upgrade --file="{{ $brewfile }}"
 
-# NOTE: the Brewfile is authoritative. Anything installed but not listed is
-# uninstalled (taps, formulae, casks; not Mac App Store apps), so removing a
-# line and applying removes the package. `just brew-dump` before editing the
-# Brewfile keeps ad-hoc installs from being dropped. Runs after the mise install
-# script, so tools that moved to mise exist before brew removes its copies.
-brew bundle cleanup --force --file="{{ $brewfile }}"
-
 # Register fish as a valid login shell
 FISH_PATH="$(brew --prefix)/bin/fish"
 if ! grep -qF "$FISH_PATH" /etc/shells; then
 	echo "$FISH_PATH" | sudo tee -a /etc/shells
 fi
+
+# NOTE: the Brewfile is authoritative. Anything installed but not listed is
+# uninstalled (taps, formulae, casks; not Mac App Store apps), so removing a
+# line and applying removes the package. `just brew-dump` before editing the
+# Brewfile keeps ad-hoc installs from being dropped. Runs after the mise install
+# script, so tools that moved to mise exist before brew removes its copies.
+# NOTE: no --force: brew lists what it would uninstall and asks first, so a
+# hand install missing from the Brewfile isn't removed silently. Declining (or
+# no terminal to ask on) exits 1 and the apply reports this script failed;
+# nothing is removed. With nothing to uninstall it doesn't ask. Runs last, so a
+# decline skips nothing else.
+brew bundle cleanup --file="{{ $brewfile }}"
 {{ else -}}
 echo "Brewfile not found in chezmoi source — run 'just brew-dump' first"
 {{ end -}}
