@@ -7,17 +7,21 @@ set -euo pipefail
 source "$(dirname "$(realpath "$0")")/_db-lib"
 
 db_create() {
-  local engine db_name dsn
+  local engine db_name dsn existing
 
-  if [[ $# -eq 2 ]]; then
-    engine="$1"
-    db_name="$2"
-  elif [[ $# -eq 1 ]]; then
-    db_name="$1"
-    engine=$(printf 'postgres\nmysql\nmongo' | fzf --prompt="Database engine: ") || return 1
-  else
-    echo "Usage: db-create [db-type] <db-name>" >&2
-    return 1
+  # NOTE: engine first, like db-connect, so the shared fish completion fits.
+  # A missing engine is picked with fzf, a missing name is asked for.
+  case $# in
+    2) engine="$1" db_name="$2" ;;
+    1) engine="$1" ;;
+    0) engine=$(printf 'postgres\nmysql\nmongo' | fzf --prompt="Database engine: ") || return 1 ;;
+    *)
+      echo "Usage: db-create [engine] [db-name]" >&2
+      return 1
+      ;;
+  esac
+  if [[ -z "${db_name:-}" ]]; then
+    read -r -p "Database name: " db_name
   fi
 
   if [[ ! "$db_name" =~ ^[A-Za-z0-9_]+$ ]]; then
@@ -25,10 +29,14 @@ db_create() {
     return 1
   fi
 
+  # NOTE: the existence checks capture usql's output before grepping it:
+  # `usql | grep -q` under pipefail can report a failure when grep exits early
+  # (SC2337). grep -w keeps app from matching app_test (_ is a word char).
   case "$engine" in
     postgres)
       dsn=$(db_dsn postgres)
-      if usql "$dsn" -qc "SELECT 1 FROM pg_database WHERE datname = '$db_name'" 2>/dev/null | grep -q 1; then
+      existing=$(usql "$dsn" -qc "SELECT 1 FROM pg_database WHERE datname = '$db_name'" 2>/dev/null) || existing=""
+      if grep -qw 1 <<<"$existing"; then
         echo "Error: postgres database '$db_name' already exists" >&2
         return 1
       fi
@@ -37,7 +45,8 @@ db_create() {
       ;;
     mysql)
       dsn=$(db_dsn mysql)
-      if usql "$dsn" -qc "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '$db_name'" 2>/dev/null | grep -q "$db_name"; then
+      existing=$(usql "$dsn" -qc "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '$db_name'" 2>/dev/null) || existing=""
+      if grep -qw "$db_name" <<<"$existing"; then
         echo "Error: mysql database '$db_name' already exists" >&2
         return 1
       fi
@@ -46,7 +55,8 @@ db_create() {
       ;;
     mongo)
       dsn=$(db_dsn mongo)
-      if usql "$dsn" -qc "show databases" 2>/dev/null | grep -qw "$db_name"; then
+      existing=$(usql "$dsn" -qc "show databases" 2>/dev/null) || existing=""
+      if grep -qw "$db_name" <<<"$existing"; then
         echo "Error: mongo database '$db_name' already exists" >&2
         return 1
       fi
