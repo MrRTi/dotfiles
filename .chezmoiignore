@@ -34,8 +34,11 @@ Developer
 
 # Host-only tools (infra.toml, host.toml, 1Password, Developer/databases)
 .config/k9s
+.config/fish/completions/db-connect.fish
 .config/fish/completions/db-create.fish
+.config/fish/completions/enc.fish
 .config/fish/completions/ramdisk.fish
+.config/fish/completions/rbackup.fish
 .config/fish/completions/opr.fish
 .config/fish/functions/op_run_with_env.fish
 .local/bin/_db-lib
