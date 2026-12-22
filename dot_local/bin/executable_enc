@@ -26,7 +26,7 @@ SEARCH_ROOT="${1:-.}"
 # (/Volumes/RAMDISK gets .fseventsd right after mount).
 INPUT_FILE=$(find "$SEARCH_ROOT" \
 	\( -name .git -o -name .fseventsd -o -name .Spotlight-V100 -o -name .Trashes -o -name .TemporaryItems \) -prune \
-	-o -type f ! -name .DS_Store -print | fzf)
+	-o -type f ! -name .DS_Store -print | fzf) || INPUT_FILE="" # Esc: handled below
 [ -z "$INPUT_FILE" ] && {
 	echo "No file selected."
 	exit 1

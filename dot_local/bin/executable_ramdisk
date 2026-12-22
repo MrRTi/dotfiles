@@ -34,6 +34,16 @@ case "${1:-}" in
 detach)
 	[ -d "$MOUNT" ] || {
 		echo "$MOUNT is not mounted." >&2
+		# NOTE: after a forced unmount whose eject failed, the RAM image stays
+		# attached with no mount point, still holding memory. Show it rather
+		# than eject it: it may belong to another tool.
+		LEFTOVER=$(hdiutil info | awk '
+			/^image-path/ { ram = ($3 ~ /^ram:\/\//) }
+			ram && /^\/dev\// && NF == 1 { print $1 }')
+		[ -n "$LEFTOVER" ] && {
+			echo "Unmounted RAM images still holding memory:" >&2
+			printf '  diskutil eject %s\n' $LEFTOVER >&2
+		}
 		exit 1
 	}
 	DEVICE=$(ram_device) || {
@@ -99,8 +109,14 @@ detach)
 		exit 1
 	}
 
-	mdutil -i off "$MOUNT" >/dev/null 2>&1 ||
-		echo "Warning: could not turn off Spotlight indexing on $MOUNT." >&2
+	# NOTE: indexing could start in the moment between mount and this call,
+	# but the volume is still empty then. Fail rather than call it ready with
+	# indexing on, since Spotlight would index the plaintext copied in later.
+	mdutil -i off "$MOUNT" >/dev/null 2>&1 || {
+		diskutil eject "$DEVICE" >/dev/null 2>&1
+		echo "Could not turn off Spotlight indexing on $MOUNT; removed it." >&2
+		exit 1
+	}
 
 	# NOTE: a script can't change the caller's directory, so print the cd.
 	echo "Ready: $MOUNT (${SIZE_GB} GB, $DEVICE)"
