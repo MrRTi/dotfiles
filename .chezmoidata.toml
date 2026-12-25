@@ -3,6 +3,7 @@
 # a script in ~/.local/bin, a fish completion and a fish function; whichever
 # of those exist. Add a new host-only tool here, not to .chezmoiignore.
 hostOnly = [
+  "aerospace-toggle-float",
   "rex-sessionizer",
   "_db-lib",
   "db-connect",

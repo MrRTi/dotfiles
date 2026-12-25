@@ -1,4 +1,5 @@
 tap "docker/tap", trusted: true
+tap "nikitabobko/tap"
 tap "osx-cross/avr", trusted: true
 tap "vmware/pinniped"
 # Zstandard is a real-time compression algorithm
@@ -45,6 +46,8 @@ brew "osx-cross/avr/avr-gcc@9", trusted: true
 brew "vmware/pinniped/pinniped-cli", trusted: true
 # Command-line interface for 1Password
 cask "1password-cli"
+# AeroSpace is an i3-like tiling window manager for macOS
+cask "nikitabobko/tap/aerospace", trusted: true
 # Web browser focusing on privacy
 cask "brave-browser"
 # E-books management software
