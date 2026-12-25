@@ -258,23 +258,25 @@ require("lazy").setup({
 			{ "<leader>sr", "<cmd>FzfLua resume<CR>", desc = "Resume last search" },
 		},
 		config = function()
-			-- The two grep modes swap into each other via <alt-m>, so each needs a
+			-- The two grep modes swap into each other via <alt-x>, so each needs a
 			-- reference to the other -- hence the tables before .actions is filled in.
+			-- NOTE: not <alt-m>: AeroSpace takes alt-m (and most alt letters) as global
+			-- hotkeys, so the chord never reaches the terminal.
 			local normal = {
 				rg_opts = "--column --line-number --no-heading --color=always --smart-case --max-columns=512",
-				header = ":: <ctrl-g> to Fuzzy Search | :: <alt-m> to Multiline Mode",
+				header = ":: <ctrl-g> to Fuzzy Search | :: <alt-x> to Multiline Mode",
 			}
 			local multiline = {
 				rg_opts = "--multiline --column --line-number --no-heading --color=always --smart-case",
-				header = ":: <ctrl-g> to Fuzzy Search | :: <alt-m> to Normal Mode",
+				header = ":: <ctrl-g> to Fuzzy Search | :: <alt-x> to Normal Mode",
 			}
 			normal.actions = {
-				["alt-m"] = function()
+				["alt-x"] = function()
 					require("fzf-lua").live_grep(vim.tbl_extend("force", multiline, { resume = true }))
 				end,
 			}
 			multiline.actions = {
-				["alt-m"] = function()
+				["alt-x"] = function()
 					require("fzf-lua").live_grep(vim.tbl_extend("force", normal, { resume = true }))
 				end,
 			}
