@@ -1,7 +1,13 @@
-# sbx template: Docker's Claude Code sandbox image plus these dotfiles, applied
-# with chezmoi profile "box". Build and load with `just sbx-template`, then:
-#   sbx run --pull never -t sbx-dotfiles:latest claude <dir>
-FROM docker/sandbox-templates:claude-code
+# sbx template: one of Docker's agent sandbox images plus these dotfiles,
+# applied with chezmoi profile "box". Build and load with
+# `just sbx-template [agent]`, then for example:
+#   sbx run --pull never -t sbx-dotfiles:claude-code claude <dir>
+#   sbx run --pull never -t sbx-dotfiles:codex codex <dir>
+# AGENT is a docker/sandbox-templates tag. The claude-code and codex images
+# share the same Ubuntu base, `agent` user and /home/agent, which the steps
+# below rely on.
+ARG AGENT=claude-code
+FROM docker/sandbox-templates:${AGENT}
 
 USER root
 # Only what mise can't provide: fish, gpg, and a compiler plus C headers for

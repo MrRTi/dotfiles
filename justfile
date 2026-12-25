@@ -51,16 +51,18 @@ home-check:
         [[ " ${allow[*]} " == *" $name "* ]] || echo "$path"
     done
 
+# agent is a docker/sandbox-templates tag (claude-code, codex) and names the
+# template sbx-dotfiles:<agent>. The remote HEAD is a build arg, so a push
+# invalidates the cached dotfiles layer.
 # Build the sbx template from the dotfiles on GitHub and load it into sbx.
-# The remote HEAD is a build arg, so a push invalidates the cached dotfiles layer.
-sbx-template:
+sbx-template agent="claude-code":
     #!/usr/bin/env bash
     set -euo pipefail
     rev=$(git ls-remote https://github.com/MrRTi/dotfiles.git HEAD | cut -f1)
-    docker build --build-arg DOTFILES_REV="$rev" -t sbx-dotfiles:latest sbx
+    docker build --build-arg AGENT="{{agent}}" --build-arg DOTFILES_REV="$rev" -t "sbx-dotfiles:{{agent}}" sbx
     dir=$(mktemp -d)
     trap 'rm -rf "$dir"' EXIT
-    docker save sbx-dotfiles:latest -o "$dir/sbx-dotfiles.tar"
+    docker save "sbx-dotfiles:{{agent}}" -o "$dir/sbx-dotfiles.tar"
     sbx template load "$dir/sbx-dotfiles.tar"
 
 # Per-folder git email and signing key under ~/Developer: "folder:email;..."

@@ -120,6 +120,6 @@ Turning `devTools` off doesn't delete the deployed file: after apply, `rm ~/.con
 
 ## sbx boxes
 
-- `sbx/Dockerfile`: Docker's `claude-code` sandbox image, apt packages mise can't provide, mise, then `chezmoi init --apply MrRTi` with `profile = "box"`, plugins and parsers prebuilt.
-- `just sbx-template` builds it from what's pushed to GitHub and loads it into sbx. Run a box with `sbx run --pull never -t sbx-dotfiles:latest claude <dir>`.
+- `sbx/Dockerfile`: one of Docker's agent sandbox images (`claude-code` by default, or `codex`), apt packages mise can't provide, mise, then `chezmoi init --apply MrRTi` with `profile = "box"`, plugins and parsers prebuilt.
+- `just sbx-template [agent]` builds it from what's pushed to GitHub and loads it into sbx as `sbx-dotfiles:<agent>`. Run a box with `sbx run --pull never -t sbx-dotfiles:claude-code claude <dir>`, or `just sbx-template codex` then `sbx run --pull never -t sbx-dotfiles:codex codex <dir>`.
 - Agents run non-interactive bash, so tools come from mise shims on `PATH`.
