@@ -56,6 +56,8 @@ cask "calibre"
 cask "chatgpt"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# OpenAI's coding agent that runs in your terminal
+cask "codex"
 # GNU Emacs text editor
 cask "emacs-app"
 # JetBrains Mono patched with Nerd Fonts developer icons
