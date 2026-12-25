@@ -5,6 +5,6 @@ helm = "4.3.3"
 helmfile = { version = "1.9.0", workflow = "releaser.yaml" }
 k9s = "0.60.0"
 kubeseal = "0.41.2"
-opentofu = "1.13.12"
+opentofu = "1.13.13"
 vault = "2.2.3"
 velero = "1.19.0"

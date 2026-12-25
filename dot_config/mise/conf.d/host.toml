@@ -10,7 +10,7 @@ age = "1.4.0"
 dive = "0.13.1"
 fnox = { version = "1.54.0", workflow = "release.yml" }
 "github:remko/age-plugin-se" = "0.3.0"
-hledger = "2.0"
+hledger = "2.0.2"
 mongosh = "2.14.4"
 "pipx:httpie" = { version = "3.2.4", python = "3.14" }
 "pipx:mlx-lm" = { version = "0.32.2", python = "3.14" }
