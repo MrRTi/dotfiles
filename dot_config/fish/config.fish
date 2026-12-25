@@ -71,6 +71,11 @@ abbr --add dcr 'docker compose run --rm --use-aliases'
 abbr --add dcrs 'docker compose run --rm --use-aliases --service-ports'
 abbr --add db 'docker_build'
 abbr --add dr 'docker_run'
+# NOTE: `pi` stays the bare command (what an sbx box runs, where fnox isn't
+# installed). `fpi` wraps it in `fnox -P harness exec` so the `harness`
+# profile materializes the API keys for this process only; the f + pi name
+# mirrors fxa/fxd (f = fnox).
+abbr --add fpi 'fnox -P harness exec -- pi'
 abbr --add fxa 'fnox activate fish | source'
 abbr --add fxd 'fnox deactivate'
 abbr --add g git

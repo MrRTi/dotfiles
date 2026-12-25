@@ -1,0 +1,16 @@
+# Personal overrides for the global AI-harness fnox config. Not managed by
+# chezmoi: on first apply, run_after_40-fnox-local-seed.sh.tmpl copies this
+# to ~/.config/fnox/ai.local.toml. Then store the 1Password service-account
+# token for the `harness` vault:
+#
+#   fnox -c ~/.config/fnox/ai.local.toml set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false
+#
+# `fnox set` prompts for the token with hidden input, encrypts it to the age
+# recipient declared in ~/.config/fnox/config.toml, and writes the ciphertext
+# into ~/.config/fnox/ai.local.toml. The age provider lives in the global
+# config; decrypting asks for Touch ID through age-plugin-se.
+#
+# `env = false` keeps the token out of the child command's environment; it is
+# only consumed as the `token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }`
+# credential of the `op` provider in config.toml. After `fnox set` this file
+# will contain the [secrets] table with the age ciphertext.

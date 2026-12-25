@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+# Seed the personal fnox local file for the global AI-harness config. The
+# global config.toml imports ./ai.local.toml, and fnox treats a missing import
+# as a hard error, so create it from the tracked example on first apply.
+# Never overwrite an existing file: `fnox set` writes the age-encrypted
+# 1Password service-account token here, and chezmoi must not clobber it.
+if [[ ! -f "${HOME}/.config/fnox/ai.local.toml" ]]; then
+	mkdir -p "${HOME}/.config/fnox"
+	cp "${HOME}/.config/fnox/ai.local.toml.example" "${HOME}/.config/fnox/ai.local.toml"
+	echo "seeded ${HOME}/.config/fnox/ai.local.toml — store the token with:"
+	echo "  fnox -c ${HOME}/.config/fnox/ai.local.toml set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false"
+fi
+{{ end -}}

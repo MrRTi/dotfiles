@@ -1,0 +1,41 @@
+# ~/.config/fnox/config.toml — global fnox config for AI-harness credentials.
+#
+# NOTE: values below are 1Password item/field references, not secrets. They
+# resolve through a service account limited to read-only on the `harness`
+# vault, so a run can't reach the rest of the account and needs no 1Password
+# popup. The service-account token is age-encrypted to the Secure Enclave key
+# (~/.config/fnox/age.txt) and lives in ai.local.toml, which this file imports
+# next and which is not managed by chezmoi. run_after_40-fnox-local-seed.sh
+# seeds ai.local.toml from ai.local.toml.example on first apply.
+
+# NOTE: filenames and top-level fields must precede the first [table].
+import = ["./ai.local.toml"]
+
+# Stop before running a command when a secret fails to resolve, instead of
+# leaving variables unset (same policy as the dedicated fnox setups).
+if_missing = "error"
+
+# age provider: encrypts/decrypts personal ciphertext with the Secure Enclave
+# identity in ~/.config/fnox/age.txt (age-plugin-se). Same recipient as the
+# databases/freighter fnox.toml setups, so the existing age.txt decrypts this.
+[providers.age]
+type = "age"
+recipients = ["age1se1qtxxsjmwyz8ramham80xv3l53ytdf8u640xjzgsv35vzejgagla95rzkmt3"]
+
+# 1Password provider: read-only service account, scoped to the `harness`
+# vault. The token is itself the age-encrypted secret referenced here
+# (OP_SERVICE_ACCOUNT_TOKEN in ai.local.toml) and is never injected as env.
+[providers.op]
+type = "1password"
+vault = "harness"
+token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
+
+# `harness` profile: AI/agent API keys. Only materializes with
+# `fnox -P harness exec -- …` (or FNOX_PROFILE=harness), so these keys never
+# leak into unrelated commands' environments. Secret names are the env var
+# names each harness expects: fnox exec exports them as-is.
+[profiles.harness]
+
+[profiles.harness.secrets.OPENROUTER_API_KEY]
+provider = "op"
+value = "openrouter/credential"
